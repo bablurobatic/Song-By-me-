@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🎵 My Song</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0a0a0f;
+      --card: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.08);
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --blue: #3b82f6;
+      --glow: rgba(168, 85, 247, 0.4);
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated background blobs */
+    .bg-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      animation: blobFloat 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .bg-blob:nth-child(1) {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #a855f7, transparent);
+      top: -150px; left: -150px;
+      animation-delay: 0s;
+    }
+    .bg-blob:nth-child(2) {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #ec4899, transparent);
+      bottom: -100px; right: -100px;
+      animation-delay: 3s;
+    }
+    .bg-blob:nth-child(3) {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, #3b82f6, transparent);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: 6s;
+    }
+    @keyframes blobFloat {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.1) translateY(-20px); }
+    }
+
+    /* Card */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: min(480px, 92vw);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 48px 36px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 0 60px rgba(168,85,247,0.15), 0 24px 60px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+
+    /* Album art / icon */
+    .album-art {
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 28px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 40px var(--glow), 0 8px 32px rgba(0,0,0,0.4);
+      animation: spin 20s linear infinite;
+      animation-play-state: paused;
+      position: relative;
+    }
+    .album-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .album-art.playing {
+      animation-play-state: running;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Song info */
+    .song-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    .song-artist {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 32px;
+      font-weight: 400;
+    }
+
+    /* Audio Player */
+    .audio-wrapper {
+      margin-bottom: 28px;
+    }
+    .audio-wrapper iframe {
+      width: 100%;
+      height: 80px;
+      border-radius: 14px;
+      border: none;
+      outline: none;
+      background: transparent;
+    }
+
+    /* PLAY button (visual only — audio control is the default player) */
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 36px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      box-shadow: 0 8px 24px rgba(168,85,247,0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-bottom: 28px;
+    }
+    .play-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 32px rgba(168,85,247,0.55);
+    }
+    .play-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Visualizer bars */
+    .visualizer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      height: 40px;
+      margin-bottom: 28px;
+    }
+    .bar {
+      width: 5px;
+      border-radius: 4px;
+      background: linear-gradient(to top, var(--purple), var(--pink));
+      animation: barBounce 1s ease-in-out infinite;
+      opacity: 0.4;
+    }
+    .visualizer.active .bar { opacity: 1; }
+    .bar:nth-child(1)  { height: 16px; animation-delay: 0.0s; }
+    .bar:nth-child(2)  { height: 28px; animation-delay: 0.1s; }
+    .bar:nth-child(3)  { height: 22px; animation-delay: 0.15s; }
+    .bar:nth-child(4)  { height: 36px; animation-delay: 0.2s; }
+    .bar:nth-child(5)  { height: 28px; animation-delay: 0.25s; }
+    .bar:nth-child(6)  { height: 40px; animation-delay: 0.3s; }
+    .bar:nth-child(7)  { height: 28px; animation-delay: 0.2s; }
+    .bar:nth-child(8)  { height: 36px; animation-delay: 0.15s; }
+    .bar:nth-child(9)  { height: 22px; animation-delay: 0.1s; }
+    .bar:nth-child(10) { height: 16px; animation-delay: 0.0s; }
+    @keyframes barBounce {
+      0%, 100% { transform: scaleY(0.4); }
+      50%       { transform: scaleY(1); }
+    }
+
+    /* Footer */
+    .footer-text {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.2);
+      margin-top: 8px;
+    }
+
+    /* Floating notes */
+    .note {
+      position: fixed;
+      font-size: 1.4rem;
+      opacity: 0;
+      animation: floatNote 6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .note:nth-child(4) { left: 10%; top: 80%; animation-delay: 0s; }
+    .note:nth-child(5) { left: 85%; top: 70%; animation-delay: 2s; }
+    .note:nth-child(6) { left: 50%; top: 90%; animation-delay: 4s; }
+    @keyframes floatNote {
+      0%   { opacity: 0; transform: translateY(0) scale(0.7); }
+      30%  { opacity: 0.5; }
+      70%  { opacity: 0.3; }
+      100% { opacity: 0; transform: translateY(-200px) scale(1.2); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background blobs -->
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+
+  <!-- Floating music notes -->
+  <div class="note">🎵</div>
+  <div class="note">🎶</div>
+  <div class="note">🎼</div>
+
+  <!-- Main Card -->
+  <div class="card">
+    <div class="album-art" id="albumArt">
+      <img src="https://drive.google.com/thumbnail?id=1RLRQi_BWC9ntfmQfZLNPww24KavLAhJx&sz=w400" alt="Me Kya Sochta Hun - BS LOFI" onerror="this.style.display='none'; this.parentElement.innerHTML='🎵';" />
+    </div>
+
+    <div class="song-title" id="songTitle">Bas Tumhe Sochta Hun</div>
+    <div class="song-artist" id="songArtist">BS LOFI</div>
+
+    <!-- Visualizer bars -->
+    <div class="visualizer" id="visualizer">
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+
+    <!-- Audio Player (Google Drive Embed) -->
+    <div class="audio-wrapper">
+      <iframe
+        id="myAudio"
+        src="https://drive.google.com/file/d/1m-tvpT_ZxL2m53jygVd5oIbFnNA1RvNi/preview"
+        allow="autoplay"
+        allowfullscreen
+      ></iframe>
+    </div>
+
+    <div class="footer-text">🔒 Only for you &nbsp;·&nbsp; Shared with love ❤️</div>
+  </div>
+
+  <script>
+    // Auto-animate visualizer & album art after 2s (iframe can't fire events)
+    const albumArt = document.getElementById('albumArt');
+    const visualizer = document.getElementById('visualizer');
+
+    // Start animation when user likely presses play inside iframe
+    const iframe = document.getElementById('myAudio');
+    iframe.addEventListener('load', () => {
+      setTimeout(() => {
+        albumArt.classList.add('playing');
+        visualizer.classList.add('active');
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
